@@ -1,3 +1,41 @@
+import os
+from functools import lru_cache
+from pathlib import Path
+from typing import Optional
+
+import environ
+
+
+BASE_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = BASE_DIR.parent
+
+# Load environment variables
+env = environ.Env(
+    DEBUG=(bool, False),
+    APP_ENV=(str, "development"),
+    DJANGO_SECRET_KEY=(str, "secret_key"),
+)
+
+@lru_cache()
+def get_env_filename() -> Optional[str]:
+    env_filename = os.path.join(PROJECT_DIR, ".env")
+    if os.path.exists(env_filename):
+        return env_filename
+    return None
+
+env_filename = get_env_filename()
+
+if env_filename is None:
+    env = environ.Env(APP_ENV=(str, "production"))
+else:
+    environ.Env.read_env(env_filename)
+    DEBUG = env("DEBUG")
+
+SECRET_KEY: str = env("DJANGO_SECRET_KEY")
+
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[])
+
+
 """
 Django settings for django_intmd project.
 
